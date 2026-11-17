@@ -30,8 +30,6 @@
                display: grid; place-items: center; font-size: 14px;
                background: var(--ad); color: #fff; flex-shrink: 0; }
   .ads .ad b { font-weight: 600; font-size: 14px; }
-  .ads .ad span { color: var(--muted); font-size: 12px; }
-  @media (max-width: 1500px) { .ads .ad span { display: none; } }  /* kolme linkkiä yhdelle riville */
   main { display: grid; grid-template-columns: 3fr 2fr; gap: 16px;
          padding: 8px 20px 20px; flex: 1; min-height: 0; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
@@ -67,7 +65,6 @@
   @media (max-width: 900px) {
     body { height: auto; display: block; }
     .ads { order: 3; flex-basis: 100%; justify-content: flex-start; }
-    .ads .ad span { display: none; }
     main { grid-template-columns: 1fr; height: auto; }
     .charts { grid-template-rows: auto auto auto; }
     .chart-box { min-height: 240px; }
@@ -79,12 +76,12 @@
 <header>
   <h1>Kojelauta</h1>
   <nav class="ads" aria-label="Mainokset">
-    <a class="ad" href="https://www.asuntotutka.fi" target="_blank" rel="noopener" style="--ad:#0f766e" title="Asuntomarkkinat tutkassa">
-      <i>🏠</i><b>asuntotutka.fi</b><span>Asuntomarkkinat tutkassa</span></a>
-    <a class="ad" href="https://milloin.xyz" target="_blank" rel="noopener" style="--ad:#7c3aed" title="Saunaan, pyykille vai lataukseen – milloin?">
-      <i>⏰</i><b>milloin.xyz</b><span>Saunaan, pyykille vai lataukseen – milloin?</span></a>
-    <a class="ad" href="https://astiavuokrauslahti.com/" target="_blank" rel="noopener" style="--ad:#b45309" title="Juhla-astiasto 30–90 hengelle">
-      <i>🍽️</i><b>astiavuokrauslahti.com</b><span>Juhla-astiasto 30–90 hengelle</span></a>
+    <a class="ad" href="https://www.asuntotutka.fi" target="_blank" rel="noopener" style="--ad:#0f766e">
+      <i>🏠</i><b>asuntotutka.fi</b></a>
+    <a class="ad" href="https://milloin.xyz" target="_blank" rel="noopener" style="--ad:#7c3aed">
+      <i>⏰</i><b>milloin.xyz</b></a>
+    <a class="ad" href="https://astiavuokrauslahti.com/" target="_blank" rel="noopener" style="--ad:#b45309">
+      <i>🍽️</i><b>astiavuokrauslahti.com</b></a>
   </nav>
   <span><span id="clock"></span> · <a href="/valvomo/">Valvomo</a></span>
 </header>
