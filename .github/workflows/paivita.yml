@@ -3,6 +3,8 @@ name: Päivitä kojelauta
 on:
   schedule:
     - cron: "*/10 * * * *"   # 10 min välein (GitHub voi viivästää ajoa ruuhkassa)
+    - cron: "0 16 * * *"     # huomisen pörssisähkön hinnat (julkaistaan n. klo 14)
+      timezone: "Europe/Helsinki"
   push:
     branches: [main]
   workflow_dispatch:          # käsin: Actions → Päivitä kojelauta → Run workflow

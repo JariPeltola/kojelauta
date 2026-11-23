@@ -334,7 +334,7 @@ function renderPrice() {
   const hrs = Math.round(known.length * stepMs / 3600000);
   document.getElementById("price-info").innerHTML =
     `nyt <b style="color:#1d4ed8">${fmtNum(vals[0])} c/kWh</b> · ka. ${fmtNum(avg)}` +
-    (missing ? ` · hinnat ${hrs} h eteenpäin, huomiset julkaistaan n. klo 14` : "") +
+    (missing ? ` · hinnat ${hrs} h eteenpäin, huomiset haetaan klo 16` : "") +
     ` · sis. alv ${fmtNum(priceData.vat * 100, 1)} %`;
   drawChart(document.getElementById("price-box"), {
     n,
