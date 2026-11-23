@@ -93,7 +93,7 @@
   </section>
   <div class="charts">
     <section class="card">
-      <h2>Pörssisähkö, Suomi <small id="price-info">c/kWh, sis. alv 25,5 %</small></h2>
+      <h2>Pörssisähkö, Suomi seuraavat 24 h <small id="price-info">c/kWh, sis. alv 25,5 %</small></h2>
       <div class="err" id="price-err"></div>
       <div class="chart-box" id="price-box"><div class="tip"></div></div>
       <div class="legend">
@@ -316,29 +316,40 @@ const priceColor = p => p < 5 ? "#22c55e" : p < 10 ? "#84cc16" : p < 20 ? "#f59e
 let priceData = null;
 function renderPrice() {
   if (!priceData) return;
-  const pts = priceData.points, now = Date.now();
-  const starts = pts.map(p => new Date(p.start));
-  const cur = pts.findIndex((p, i) => now >= starts[i] && now < +starts[i] + p.minutes * 60000);
-  const vals = pts.map(p => p.price);
-  const lo = Math.min(0, ...vals), hi = Math.max(...vals);
-  const hoursPerTick = pts.length > 60 ? 3 : 2;
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  const nowTxt = cur >= 0 ? `nyt <b style="color:#1d4ed8">${fmtNum(vals[cur])} c/kWh</b> · ` : "";
+  // näytetään kuluva jakso ja siitä 24 h eteenpäin (kuten sää)
+  const all = priceData.points, now = Date.now();
+  const allStarts = all.map(p => +new Date(p.start));
+  const c0 = all.findIndex((p, i) => now >= allStarts[i] && now < allStarts[i] + p.minutes * 60000);
+  if (c0 < 0) { document.getElementById("price-err").textContent = "Kuluvan jakson hinta puuttuu"; return; }
+  const stepMs = all[c0].minutes * 60000;
+  const n = Math.round(24 * 3600000 / stepMs);             // aina 24 h levyinen akseli
+  const byStart = new Map(all.map((p, i) => [allStarts[i], p]));
+  const starts = Array.from({ length: n }, (_, k) => new Date(allStarts[c0] + k * stepMs));
+  const pts = starts.map(d => byStart.get(+d) || null);   // null = ei vielä julkaistu
+  const vals = pts.map(p => p ? p.price : null);
+  const known = vals.filter(v => v != null);
+  const lo = Math.min(0, ...known), hi = Math.max(...known);
+  const avg = known.reduce((a, b) => a + b, 0) / known.length;
+  const missing = n - known.length;
+  const hrs = Math.round(known.length * stepMs / 3600000);
   document.getElementById("price-info").innerHTML =
-    `${nowTxt}ka. ${fmtNum(avg)} · sis. alv ${fmtNum(priceData.vat * 100, 1)} %`;
+    `nyt <b style="color:#1d4ed8">${fmtNum(vals[0])} c/kWh</b> · ka. ${fmtNum(avg)}` +
+    (missing ? ` · hinnat ${hrs} h eteenpäin, huomiset julkaistaan n. klo 14` : "") +
+    ` · sis. alv ${fmtNum(priceData.vat * 100, 1)} %`;
   drawChart(document.getElementById("price-box"), {
-    n: pts.length,
+    n,
     axes: { left: { ticks: niceTicks(lo, hi), unit: "c/kWh" } },
-    bars: { values: vals, color: i => i === cur ? "#1d4ed8" : priceColor(vals[i]) },
-    marker: cur,
+    bars: { values: vals, color: i => i === 0 ? "#1d4ed8" : priceColor(vals[i]) },
+    marker: 0,
     labelAt: i => {
       const d = starts[i];
-      if (d.getMinutes() !== 0 || d.getHours() % hoursPerTick) return null;
+      if (d.getMinutes() !== 0 || d.getHours() % 3) return null;
       return d.getHours() === 0 ? d.toLocaleDateString("fi-FI", { weekday: "short" }) : String(d.getHours());
     },
     tip: i => {
-      const end = new Date(+starts[i] + pts[i].minutes * 60000);
-      return `${fmtDay(starts[i]).split(" ")[0]} ${fmtTime(starts[i])}–${fmtTime(end)}<br><b>${fmtNum(vals[i])} c/kWh</b>`;
+      const end = new Date(+starts[i] + stepMs);
+      return `${fmtDay(starts[i]).split(" ")[0]} ${fmtTime(starts[i])}–${fmtTime(end)}<br>` +
+             (vals[i] == null ? "<i>ei vielä julkaistu</i>" : `<b>${fmtNum(vals[i])} c/kWh</b>`);
     },
   });
 }

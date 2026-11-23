@@ -16,6 +16,7 @@ Valvontakamerat ovat erillisellä, kirjautumisen takana olevalla sivulla
 - `.github/workflows/paivita.yml` ajaa `build.py`:n 10 minuutin välein. Se hakee uutiset
   ja sähkön hinnat tiedostoihin `data/*.json` ja julkaisee sivun uudelleen.
   (Selain ei saa hakea uutissyötteitä suoraan toisilta sivustoilta, siksi tämä välivaihe.)
+- Pörssisähkö näytetään kuluvasta vartista 24 h eteenpäin (huomisen hinnat julkaistaan n. klo 14).
 - Sää haetaan suoraan selaimessa Open-Meteosta.
 - Sivu hakee uudet tiedot itse 10 minuutin välein (ja heti, kun välilehti tulee taas näkyviin).
 - Yli 24 tuntia vanhat uutiset jätetään pois.
